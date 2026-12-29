@@ -3,15 +3,12 @@ import {
   ArrowLeft,
   Check,
   CheckCircle2,
-  ChevronDown,
   Clock,
   Copy,
   HandCoins,
-  LayoutList,
   Pencil,
   Plus,
   Trash2,
-  Users,
 } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { ConfirmModal } from '../components/ConfirmModal'
@@ -42,27 +39,11 @@ interface LentPageProps {
 }
 
 type LentFilter = 'active' | 'partial' | 'settled'
-type LentViewMode = 'grouped' | 'flat'
 
-interface BorrowerGroup {
-  key: string
-  name: string
-  loans: Loan[]
-  totalOriginal: number
-  totalPaid: number
-  totalRemaining: number
-  hasOverdue: boolean
-  earliestDue: string | null
-}
-
-function getBorrowerInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean)
-  if (parts.length === 0) return '?'
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
-}
-
-function formatDueBadge(today: string, dueDate?: string): {
+function formatDueBadge(
+  today: string,
+  dueDate?: string,
+): {
   label: string
   tone: 'rose' | 'amber' | 'neutral'
 } | null {
@@ -80,22 +61,11 @@ function formatDueBadge(today: string, dueDate?: string): {
   return { label: `Due ${formatShortDate(dueDate)}`, tone: 'neutral' }
 }
 
-function buildReminderMessage(borrowerName: string, loans: Loan[]): string {
-  const unpaid = loans.filter((l) => getLoanRemaining(l) > 0)
-  const total = unpaid.reduce((sum, l) => sum + getLoanRemaining(l), 0)
-  if (unpaid.length <= 1) {
-    const item = unpaid[0] ?? loans[0]
-    const detail = item?.note ? ` (${item.note})` : ''
-    const dateText = item ? ` · ${formatShortDate(item.date)}` : ''
-    return `Hi ${borrowerName}! Friendly reminder on ${formatPeso(total)}${detail}${dateText}. Let me know whenever it's convenient. Thanks!`
-  }
-
-  const lines = unpaid.map((l) => {
-    const rem = getLoanRemaining(l)
-    const notePart = l.note ? ` — ${l.note}` : ''
-    return `• ${formatPeso(rem)}${notePart} (${formatShortDate(l.date)})`
-  })
-  return `Hi ${borrowerName}! Friendly reminder on your total balance of ${formatPeso(total)}:\n${lines.join('\n')}\nLet me know whenever it's convenient. Thanks!`
+function buildReminderMessage(loan: Loan): string {
+  const remaining = getLoanRemaining(loan)
+  const detail = loan.note ? ` (${loan.note})` : ''
+  const dateText = ` · ${formatShortDate(loan.date)}`
+  return `Hi ${loan.borrower}! Friendly reminder on ${formatPeso(remaining)}${detail}${dateText}. Let me know whenever it's convenient. Thanks!`
 }
 
 export function LentPage({
@@ -108,10 +78,6 @@ export function LentPage({
 }: LentPageProps) {
   const today = getManilaToday()
   const [filter, setFilter] = useState<LentFilter>('active')
-  const [viewMode, setViewMode] = useState<LentViewMode>('grouped')
-  const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>(
-    {},
-  )
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const [pendingDelete, setPendingDelete] = useState<Loan | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -121,81 +87,44 @@ export function LentPage({
 
   const summary = useMemo(() => calculateLoansSummary(loans), [loans])
 
-  const { activeLoans, partialLoans, settledLoans, totalLentEver, totalCollectedEver } =
-    useMemo(() => {
-      const active: Loan[] = []
-      const partial: Loan[] = []
-      const settled: Loan[] = []
-      let lentSum = 0
-      let collectedSum = 0
+  const {
+    activeLoans,
+    partialLoans,
+    settledLoans,
+    totalLentEver,
+    totalCollectedEver,
+  } = useMemo(() => {
+    const active: Loan[] = []
+    const partial: Loan[] = []
+    const settled: Loan[] = []
+    let lentSum = 0
+    let collectedSum = 0
 
-      for (const loan of loans) {
-        const rem = getLoanRemaining(loan)
-        lentSum += loan.amount
-        collectedSum += Math.min(loan.amount, loan.paidAmount)
-        if (loan.status === 'paid' || rem <= 0) {
-          settled.push(loan)
-        } else {
-          active.push(loan)
-          if (loan.paidAmount > 0) partial.push(loan)
-        }
+    for (const loan of loans) {
+      const rem = getLoanRemaining(loan)
+      lentSum += loan.amount
+      collectedSum += Math.min(loan.amount, loan.paidAmount)
+      if (loan.status === 'paid' || rem <= 0) {
+        settled.push(loan)
+      } else {
+        active.push(loan)
+        if (loan.paidAmount > 0) partial.push(loan)
       }
-      return {
-        activeLoans: active,
-        partialLoans: partial,
-        settledLoans: settled,
-        totalLentEver: lentSum,
-        totalCollectedEver: collectedSum,
-      }
-    }, [loans])
+    }
+    return {
+      activeLoans: active,
+      partialLoans: partial,
+      settledLoans: settled,
+      totalLentEver: lentSum,
+      totalCollectedEver: collectedSum,
+    }
+  }, [loans])
 
   const filteredLoans = useMemo(() => {
     if (filter === 'partial') return partialLoans
     if (filter === 'settled') return settledLoans
     return activeLoans
   }, [filter, activeLoans, partialLoans, settledLoans])
-
-  const borrowerGroups = useMemo<BorrowerGroup[]>(() => {
-    const map = new Map<string, BorrowerGroup>()
-    for (const loan of filteredLoans) {
-      const key = loan.borrower.trim().toLowerCase() || loan.id
-      const rem = getLoanRemaining(loan)
-      const isOverdue =
-        rem > 0 && Boolean(loan.dueDate) && diffDaysYMD(today, loan.dueDate!) < 0
-      const existing = map.get(key)
-      if (existing) {
-        existing.loans.push(loan)
-        existing.totalOriginal += loan.amount
-        existing.totalPaid += Math.min(loan.amount, loan.paidAmount)
-        existing.totalRemaining += rem
-        if (isOverdue) existing.hasOverdue = true
-        if (
-          rem > 0 &&
-          loan.dueDate &&
-          (!existing.earliestDue || loan.dueDate < existing.earliestDue)
-        ) {
-          existing.earliestDue = loan.dueDate
-        }
-      } else {
-        map.set(key, {
-          key,
-          name: loan.borrower.trim() || 'Unknown',
-          loans: [loan],
-          totalOriginal: loan.amount,
-          totalPaid: Math.min(loan.amount, loan.paidAmount),
-          totalRemaining: rem,
-          hasOverdue: isOverdue,
-          earliestDue: rem > 0 && loan.dueDate ? loan.dueDate : null,
-        })
-      }
-    }
-
-    return Array.from(map.values()).sort((a, b) => {
-      if (filter === 'settled') return b.totalOriginal - a.totalOriginal
-      if (a.hasOverdue !== b.hasOverdue) return a.hasOverdue ? -1 : 1
-      return b.totalRemaining - a.totalRemaining
-    })
-  }, [filteredLoans, filter, today])
 
   const activeBorrowerCount = useMemo(() => {
     const set = new Set<string>()
@@ -210,8 +139,8 @@ export function LentPage({
       ? Math.min(100, Math.round((totalCollectedEver / totalLentEver) * 100))
       : 0
 
-  const handleCopyReminder = async (key: string, borrower: string, list: Loan[]) => {
-    const text = buildReminderMessage(borrower, list)
+  const handleCopyReminder = async (loan: Loan) => {
+    const text = buildReminderMessage(loan)
     try {
       await navigator.clipboard.writeText(text)
     } catch {
@@ -225,7 +154,7 @@ export function LentPage({
       document.body.removeChild(el)
     }
     triggerHaptic('success')
-    setCopiedKey(key)
+    setCopiedKey(loan.id)
     if (copyTimerRef.current) window.clearTimeout(copyTimerRef.current)
     copyTimerRef.current = window.setTimeout(() => {
       setCopiedKey(null)
@@ -244,11 +173,7 @@ export function LentPage({
     }
   }
 
-  const toggleGroup = (key: string) => {
-    setExpandedGroups((prev) => ({ ...prev, [key]: !(prev[key] ?? true) }))
-  }
-
-  const renderLoanDetail = (loan: Loan, showBorrowerName: boolean) => {
+  const renderLoanCard = (loan: Loan) => {
     const remaining = getLoanRemaining(loan)
     const isSettled = loan.status === 'paid' || remaining <= 0
     const paidPct =
@@ -256,26 +181,18 @@ export function LentPage({
         ? Math.min(100, Math.round((loan.paidAmount / loan.amount) * 100))
         : 0
     const dueBadge = !isSettled ? formatDueBadge(today, loan.dueDate) : null
-    const loanCopyKey = `loan:${loan.id}`
 
     return (
       <div
         key={loan.id}
-        className="cv-list-item rounded-2xl border border-zinc-800/70 bg-zinc-900/65 p-4 space-y-3 transition hover:border-zinc-700/80"
+        className="cv-list-item am-card p-4 sm:p-5 space-y-3 transition hover:border-zinc-700/80"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-1">
             <div className="flex flex-wrap items-center gap-1.5">
-              {showBorrowerName && (
-                <p className="text-sm font-semibold text-zinc-50 truncate">
-                  {loan.borrower}
-                </p>
-              )}
-              {!showBorrowerName && (
-                <p className="text-sm font-semibold text-zinc-100 truncate">
-                  {loan.note || 'Lent money'}
-                </p>
-              )}
+              <p className="text-sm sm:text-[15px] font-bold text-zinc-50 truncate">
+                {loan.borrower}
+              </p>
               {isSettled ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-emerald-400">
                   <CheckCircle2 className="h-3 w-3" />
@@ -310,7 +227,7 @@ export function LentPage({
               >
                 {getWalletLabel(loan.wallet)}
               </span>
-              {showBorrowerName && loan.note ? ` · ${loan.note}` : ''}
+              {loan.note ? ` · ${loan.note}` : ''}
             </p>
           </div>
 
@@ -392,14 +309,14 @@ export function LentPage({
               </button>
             )}
 
-            {!isSettled && showBorrowerName && (
+            {!isSettled && (
               <button
                 type="button"
-                onClick={() => handleCopyReminder(loanCopyKey, loan.borrower, [loan])}
+                onClick={() => handleCopyReminder(loan)}
                 className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-900 hover:bg-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-300 transition cursor-pointer"
                 title="Copy polite reminder message"
               >
-                {copiedKey === loanCopyKey ? (
+                {copiedKey === loan.id ? (
                   <>
                     <Check className="h-3 w-3 text-emerald-400" />
                     <span className="text-emerald-400">Copied</span>
@@ -553,8 +470,8 @@ export function LentPage({
           </div>
         </section>
 
-        {/* Filter Pills + By Person / Flat Toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        {/* Filter Pills: Active · Partial · Settled */}
+        <div className="flex items-center justify-between gap-3">
           <div className="inline-flex items-center gap-1.5 p-1 rounded-full am-hw-bezel">
             {(
               [
@@ -583,36 +500,9 @@ export function LentPage({
               )
             })}
           </div>
-
-          <div className="inline-flex items-center gap-1 p-1 rounded-full am-hw-bezel">
-            <button
-              type="button"
-              onClick={() => setViewMode('grouped')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                viewMode === 'grouped'
-                  ? 'am-glow-btn am-glow-emerald'
-                  : 'text-zinc-400 hover:text-zinc-100'
-              }`}
-            >
-              <Users className="h-3.5 w-3.5" />
-              <span>By Person</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('flat')}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
-                viewMode === 'flat'
-                  ? 'am-glow-btn am-glow-emerald'
-                  : 'text-zinc-400 hover:text-zinc-100'
-              }`}
-            >
-              <LayoutList className="h-3.5 w-3.5" />
-              <span>Flat</span>
-            </button>
-          </div>
         </div>
 
-        {/* Loans Display */}
+        {/* Flat Loans Grid */}
         {filteredLoans.length === 0 ? (
           <div className="rounded-3xl border border-zinc-800/70 bg-zinc-900/60 p-10 text-center space-y-3">
             <div className="h-12 w-12 mx-auto rounded-2xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-center text-amber-400">
@@ -643,147 +533,9 @@ export function LentPage({
               </button>
             )}
           </div>
-        ) : viewMode === 'grouped' ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-            {borrowerGroups.map((group) => {
-              const isExpanded =
-                expandedGroups[group.key] ?? group.loans.length <= 2
-              const groupPct =
-                group.totalOriginal > 0
-                  ? Math.min(
-                      100,
-                      Math.round((group.totalPaid / group.totalOriginal) * 100),
-                    )
-                  : 0
-              const groupCopyKey = `group:${group.key}`
-
-              return (
-                <section
-                  key={group.key}
-                  className="am-card p-4 sm:p-5 space-y-3.5"
-                >
-                  {/* Borrower Header */}
-                  <div className="flex items-start justify-between gap-3">
-                    <button
-                      type="button"
-                      onClick={() => toggleGroup(group.key)}
-                      className="flex items-center gap-3 min-w-0 flex-1 text-left cursor-pointer group"
-                    >
-                      <span className="h-10 w-10 rounded-full bg-emerald-500/14 border border-emerald-500/25 text-emerald-400 font-bold text-xs flex items-center justify-center shrink-0">
-                        {getBorrowerInitials(group.name)}
-                      </span>
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <h3 className="text-base font-bold text-zinc-50 truncate group-hover:opacity-80 transition">
-                            {group.name}
-                          </h3>
-                          <span className="rounded-full bg-zinc-800/80 px-2 py-0.5 text-[10px] font-semibold text-zinc-400 tabular-nums">
-                            {group.loans.length}{' '}
-                            {group.loans.length === 1 ? 'loan' : 'loans'}
-                          </span>
-                          {group.hasOverdue && (
-                            <span className="rounded-full bg-rose-500/15 border border-rose-500/30 px-2 py-0.5 text-[10px] font-semibold text-rose-400">
-                              Overdue
-                            </span>
-                          )}
-                        </div>
-                        {group.totalPaid > 0 && filter !== 'settled' && (
-                          <p className="text-[11px] text-emerald-400 mt-0.5 tabular-nums">
-                            {mask(formatPeso(group.totalPaid, true))} of{' '}
-                            {mask(formatPeso(group.totalOriginal, true))} repaid (
-                            {groupPct}%)
-                          </p>
-                        )}
-                      </div>
-                    </button>
-
-                    <div className="flex items-center gap-2 shrink-0">
-                      <div className="text-right">
-                        <p
-                          className={`text-base font-bold tabular-nums ${
-                            filter === 'settled'
-                              ? 'text-emerald-400'
-                              : 'text-amber-400'
-                          }`}
-                        >
-                          {mask(
-                            formatPeso(
-                              filter === 'settled'
-                                ? group.totalOriginal
-                                : group.totalRemaining,
-                            ),
-                          )}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => toggleGroup(group.key)}
-                        aria-label={isExpanded ? 'Collapse loans' : 'Expand loans'}
-                        className="p-1 rounded-lg text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 transition cursor-pointer"
-                      >
-                        <ChevronDown
-                          className={`h-4 w-4 transition-transform ${
-                            isExpanded ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Quick Borrower Actions (1-tap Copy Reminder for all their unpaid loans) */}
-                  {filter !== 'settled' && (
-                    <div className="flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          handleCopyReminder(groupCopyKey, group.name, group.loans)
-                        }
-                        className="inline-flex items-center gap-1.5 rounded-full border border-zinc-800 bg-zinc-950/70 hover:bg-zinc-800/70 px-3 py-1.5 text-xs font-medium text-zinc-300 transition cursor-pointer"
-                      >
-                        {copiedKey === groupCopyKey ? (
-                          <>
-                            <Check className="h-3.5 w-3.5 text-emerald-400" />
-                            <span className="text-emerald-400">
-                              Reminder copied!
-                            </span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" />
-                            <span>Copy Reminder</span>
-                          </>
-                        )}
-                      </button>
-
-                      {group.loans.length === 1 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            triggerHaptic('tap')
-                            onOpenLoanModal('collect', group.loans[0])
-                          }}
-                          className="am-glow-btn am-glow-emerald inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
-                        >
-                          <Check className="h-3.5 w-3.5 stroke-[2.5]" />
-                          <span>Collect</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
-
-                  {/* Individual Loans inside Group */}
-                  {isExpanded && (
-                    <div className="space-y-2.5 pt-1">
-                      {group.loans.map((loan) => renderLoanDetail(loan, false))}
-                    </div>
-                  )}
-                </section>
-              )
-            })}
-          </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start">
-            {filteredLoans.map((loan) => renderLoanDetail(loan, true))}
+            {filteredLoans.map((loan) => renderLoanCard(loan))}
           </div>
         )}
       </div>

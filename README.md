@@ -10,7 +10,7 @@ An offline-first, installable personal finance PWA built with **React 19, Vite 8
 
 ### Core Money Management
 - **Dual-Wallet Tracking (Cash & E-Wallet):** Separate real-time balances for physical Peso cash and digital wallets (GCash, Maya, Bank) with 1-tap transfers and silent balance adjustments.
-- **Standalone Lent Money (Receivables) Hub:** Dedicated page featuring a Hero Receivables card (*Total Unpaid*, *Expected Balance If Collected*, recovery progress bar), smart grouping **By Person** (with Flat toggle), partial repayment progress bars & timelines, and **1-tap Copy Reminder** messages for Messenger/SMS.
+- **Standalone Lent Money (Receivables) Hub:** Dedicated page featuring a Hero Receivables card (*Total Unpaid*, *Expected Balance If Collected*, recovery progress bar), filter tabs (*Active*, *Partial*, *Settled*), partial repayment progress bars & timelines, and **1-tap Copy Reminder** messages for Messenger/SMS.
 - **Subscriptions & Dues:** Track recurring bills, one-time dated fees, and flexible no-due-date payables across *This Month*, *Next Month*, and *All Dues*, with swipe-to-pay, partial installments, and browser/FCM reminders.
 - **Transactions Ledger:** Full-text search, category/wallet/type/date-range filters, swipe-to-edit/delete on mobile, and instant undo toasts.
 - **Interactive Charts & Analytics:** Segmented category donut charts (*Expenses*, *Income*), weekly cashflow comparisons, and actual-vs-projected balance timelines powered by Recharts.
