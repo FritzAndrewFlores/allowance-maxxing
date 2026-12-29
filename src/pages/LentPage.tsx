@@ -126,14 +126,6 @@ export function LentPage({
     return activeLoans
   }, [filter, activeLoans, partialLoans, settledLoans])
 
-  const activeBorrowerCount = useMemo(() => {
-    const set = new Set<string>()
-    for (const loan of activeLoans) {
-      set.add(loan.borrower.trim().toLowerCase())
-    }
-    return set.size
-  }, [activeLoans])
-
   const recoveryPct =
     totalLentEver > 0
       ? Math.min(100, Math.round((totalCollectedEver / totalLentEver) * 100))
@@ -446,28 +438,6 @@ export function LentPage({
               </div>
             </div>
           )}
-
-          {/* Compact Stats Strip */}
-          <div className="grid grid-cols-3 gap-3 pt-2 border-t border-white/12 text-xs">
-            <div>
-              <p className="text-white/65 text-[11px]">Borrowers</p>
-              <p className="text-base font-bold text-white tabular-nums mt-0.5">
-                {activeBorrowerCount}
-              </p>
-            </div>
-            <div>
-              <p className="text-white/65 text-[11px]">Active Loans</p>
-              <p className="text-base font-bold text-[#fcd34d] tabular-nums mt-0.5">
-                {activeLoans.length}
-              </p>
-            </div>
-            <div>
-              <p className="text-white/65 text-[11px]">Settled</p>
-              <p className="text-base font-bold text-[#6ee7b7] tabular-nums mt-0.5">
-                {settledLoans.length}
-              </p>
-            </div>
-          </div>
         </section>
 
         {/* Filter Pills: Active · Partial · Settled */}

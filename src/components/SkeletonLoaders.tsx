@@ -405,15 +405,10 @@ function LentSkeleton({
         </div>
 
         {/* Hero Receivables Card Skeleton */}
-        <div className="rounded-[26px] p-6 am-skel space-y-4 min-h-[180px]">
+        <div className="rounded-[26px] p-6 am-skel space-y-4 min-h-[140px]">
           <div className="h-3 w-36 rounded-full am-skel-soft" />
           <div className="h-10 w-48 rounded-2xl am-skel-soft" />
           <div className="h-2 w-full rounded-full am-skel-soft" />
-          <div className="grid grid-cols-3 gap-3 pt-2">
-            {[1, 2, 3].map((n) => (
-              <div key={n} className="h-10 rounded-xl am-skel-soft" />
-            ))}
-          </div>
         </div>
 
         {/* Borrower Cards Skeleton */}
