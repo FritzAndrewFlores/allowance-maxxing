@@ -1,0 +1,234 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function isFiniteNumber(val) {
+      return val is number && !math.isNaN(val);
+    }
+
+    function isShortString(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isYMD(val) {
+      return val is string
+        && val.size() == 10
+        && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidProfile(d, uid) {
+      return d.keys().hasOnly([
+          'uid',
+          'displayName',
+          'email',
+          'photoURL',
+          'isFritz',
+          'startingBalance',
+          'startingEwalletBalance',
+          'startingBalanceDate',
+          'dailySpendLimit',
+          'allowanceConfig',
+          'fritzSeeded',
+          'notificationsEnabled',
+          'fcmTokens',
+          'theme',
+          'onboardingCompleted',
+          'createdAt',
+          'updatedAt'
+        ])
+        && (!('uid' in d) || d.uid == uid)
+        && ('displayName' in d && isShortString(d.displayName, 120))
+        && (!('email' in d) || isShortString(d.email, 254))
+        && (!('photoURL' in d) || d.photoURL == null || isShortString(d.photoURL, 2048))
+        && (!('isFritz' in d) || d.isFritz is bool)
+        && ('startingBalance' in d && isFiniteNumber(d.startingBalance) && d.startingBalance >= -100000000 && d.startingBalance <= 100000000)
+        && (!('startingEwalletBalance' in d) || (isFiniteNumber(d.startingEwalletBalance) && d.startingEwalletBalance >= -100000000 && d.startingEwalletBalance <= 100000000))
+        && ('startingBalanceDate' in d && isYMD(d.startingBalanceDate))
+        && (!('dailySpendLimit' in d) || (isFiniteNumber(d.dailySpendLimit) && d.dailySpendLimit >= 0 && d.dailySpendLimit <= 10000000))
+        && (!('allowanceConfig' in d)
+            || (d.allowanceConfig is map
+                && isFiniteNumber(d.allowanceConfig.dailyAmount)
+                && d.allowanceConfig.dailyAmount >= 0
+                && d.allowanceConfig.dailyAmount <= 1000000
+                && d.allowanceConfig.weekdays is list
+                && d.allowanceConfig.weekdays.size() <= 7))
+        && (!('fritzSeeded' in d) || d.fritzSeeded is bool)
+        && (!('notificationsEnabled' in d) || d.notificationsEnabled is bool)
+        && (!('fcmTokens' in d) || (d.fcmTokens is list && d.fcmTokens.size() <= 50))
+        && (!('theme' in d) || isShortString(d.theme, 64))
+        && ('onboardingCompleted' in d && d.onboardingCompleted is bool)
+        && (!('createdAt' in d) || isShortString(d.createdAt, 64))
+        && (!('updatedAt' in d) || isShortString(d.updatedAt, 64));
+    }
+
+    function isValidTransaction(d) {
+      return d.keys().hasOnly([
+          'id',
+          'type',
+          'amount',
+          'category',
+          'note',
+          'date',
+          'wallet',
+          'toWallet',
+          'source',
+          'sourceId',
+          'createdAt',
+          'updatedAt'
+        ])
+        && ('type' in d && d.type in ['income', 'expense', 'transfer'])
+        && ('amount' in d && isFiniteNumber(d.amount) && d.amount >= 0 && d.amount <= 100000000)
+        && ('category' in d && d.category is string && d.category.size() >= 1 && d.category.size() <= 80)
+        && ('note' in d && isShortString(d.note, 500))
+        && ('date' in d && isYMD(d.date))
+        && (!('wallet' in d) || d.wallet in ['cash', 'ewallet'])
+        && (!('toWallet' in d) || d.toWallet in ['cash', 'ewallet'])
+        && (!('source' in d) || d.source in ['manual', 'subscription', 'allowance', 'transfer', 'loan'])
+        && (!('sourceId' in d) || isShortString(d.sourceId, 128))
+        && (!('createdAt' in d) || isShortString(d.createdAt, 64))
+        && (!('updatedAt' in d) || isShortString(d.updatedAt, 64));
+    }
+
+    function isValidSubscription(d) {
+      return d.keys().hasOnly([
+          'id',
+          'name',
+          'amount',
+          'type',
+          'dueDay',
+          'dueDate',
+          'activeMonths',
+          'startDate',
+          'endDate',
+          'wallet',
+          'notes',
+          'reminderEnabled',
+          'paidMonths',
+          'paidAmount',
+          'payments',
+          'createdAt',
+          'updatedAt'
+        ])
+        && ('name' in d && d.name is string && d.name.size() >= 1 && d.name.size() <= 120)
+        && ('amount' in d && isFiniteNumber(d.amount) && d.amount >= 0 && d.amount <= 100000000)
+        && ('type' in d && d.type in ['recurring', 'one-time', 'flexible'])
+        && ('dueDay' in d && isFiniteNumber(d.dueDay) && d.dueDay >= 1 && d.dueDay <= 31)
+        && (!('dueDate' in d) || isYMD(d.dueDate))
+        && ('activeMonths' in d && d.activeMonths is list && d.activeMonths.size() <= 12)
+        && (!('startDate' in d) || isYMD(d.startDate))
+        && (!('endDate' in d) || isYMD(d.endDate))
+        && (!('wallet' in d) || d.wallet in ['cash', 'ewallet'])
+        && ('notes' in d && isShortString(d.notes, 500))
+        && ('reminderEnabled' in d && d.reminderEnabled is bool)
+        && ('paidMonths' in d && d.paidMonths is map && d.paidMonths.size() <= 240)
+        && (!('paidAmount' in d) || (isFiniteNumber(d.paidAmount) && d.paidAmount >= 0 && d.paidAmount <= d.amount))
+        && (!('payments' in d) || (d.payments is list && d.payments.size() <= 200))
+        && (!('createdAt' in d) || isShortString(d.createdAt, 64))
+        && (!('updatedAt' in d) || isShortString(d.updatedAt, 64));
+    }
+
+    function isValidAllowanceDay(d, dayId) {
+      return isYMD(dayId)
+        && d.keys().hasOnly([
+          'date',
+          'amount',
+          'status',
+          'confirmedAt',
+          'transactionId',
+          'note',
+          'createdAt',
+          'updatedAt'
+        ])
+        && (!('date' in d) || d.date == dayId)
+        && (!('amount' in d) || (isFiniteNumber(d.amount) && d.amount >= 0 && d.amount <= 10000000))
+        && (!('status' in d) || d.status in ['pending', 'confirmed', 'skipped'])
+        && (!('confirmedAt' in d) || isShortString(d.confirmedAt, 64))
+        && (!('transactionId' in d) || isShortString(d.transactionId, 128))
+        && (!('note' in d) || isShortString(d.note, 500))
+        && (!('createdAt' in d) || isShortString(d.createdAt, 64))
+        && (!('updatedAt' in d) || isShortString(d.updatedAt, 64));
+    }
+
+    function isValidLoan(d) {
+      return d.keys().hasOnly([
+          'id',
+          'borrower',
+          'amount',
+          'paidAmount',
+          'date',
+          'dueDate',
+          'wallet',
+          'note',
+          'status',
+          'lendingTransactionId',
+          'payments',
+          'createdAt',
+          'updatedAt'
+        ])
+        && ('borrower' in d && d.borrower is string && d.borrower.size() >= 1 && d.borrower.size() <= 120)
+        && ('amount' in d && isFiniteNumber(d.amount) && d.amount > 0 && d.amount <= 100000000)
+        && ('paidAmount' in d && isFiniteNumber(d.paidAmount) && d.paidAmount >= 0 && d.paidAmount <= d.amount)
+        && ('date' in d && isYMD(d.date))
+        && (!('dueDate' in d) || isYMD(d.dueDate))
+        && ('wallet' in d && d.wallet in ['cash', 'ewallet'])
+        && ('note' in d && isShortString(d.note, 500))
+        && ('status' in d && d.status in ['unpaid', 'partial', 'paid'])
+        && ('lendingTransactionId' in d && isShortString(d.lendingTransactionId, 128))
+        && ('payments' in d && d.payments is list && d.payments.size() <= 100)
+        && (!('createdAt' in d) || isShortString(d.createdAt, 64))
+        && (!('updatedAt' in d) || isShortString(d.updatedAt, 64));
+    }
+
+    match /users/{uid}/settings/profile {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidProfile(request.resource.data, uid);
+    }
+
+    match /users/{uid}/transactions/{txId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidTransaction(request.resource.data);
+    }
+
+    match /users/{uid}/subscriptions/{subId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidSubscription(request.resource.data);
+    }
+
+    match /users/{uid}/allowanceDays/{dayId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidAllowanceDay(request.resource.data, dayId);
+    }
+
+    match /users/{uid}/loans/{loanId} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && isValidLoan(request.resource.data);
+    }
+
+    // Locked AI API Key Vault: strictly readable ONLY by allowlisted Firebase Auth UIDs.
+    // Visitors, unauthenticated users, and any other signed-in accounts are denied by Firestore servers.
+    match /appSecrets/aiKeys {
+      allow get: if request.auth != null
+        && request.auth.uid in [
+          'MNIuAt7kz8Urv0pL07rMlpid81M2',
+          'iroFZpemJpb7DSNcvKmk1ogytMk2'
+        ];
+      allow create, update: if request.auth != null
+        && request.auth.uid == 'MNIuAt7kz8Urv0pL07rMlpid81M2'
+        && request.resource.data.keys().hasOnly([
+          'geminiApiKey',
+          'openRouterApiKey',
+          'updatedAt'
+        ]);
+      allow list, delete: if false;
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
