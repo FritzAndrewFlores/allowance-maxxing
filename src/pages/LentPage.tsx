@@ -177,7 +177,7 @@ export function LentPage({
     return (
       <div
         key={loan.id}
-        className="cv-list-item am-card p-4 sm:p-5 space-y-3 transition hover:border-zinc-700/80"
+        className="cv-list-item bg-transparent py-3.5 px-2 -mx-2 rounded-2xl hover:bg-zinc-900/45 space-y-2.5 transition"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-1">
@@ -472,9 +472,9 @@ export function LentPage({
           </div>
         </div>
 
-        {/* Flat Loans Grid */}
+        {/* Flat Borderless Loans List */}
         {filteredLoans.length === 0 ? (
-          <div className="rounded-3xl border border-zinc-800/70 bg-zinc-900/60 p-10 text-center space-y-3">
+          <div className="py-12 px-4 text-center space-y-3">
             <div className="h-12 w-12 mx-auto rounded-2xl bg-amber-500/12 border border-amber-500/25 flex items-center justify-center text-amber-400">
               <HandCoins className="h-5 w-5" />
             </div>
@@ -504,7 +504,7 @@ export function LentPage({
             )}
           </div>
         ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-1 items-start">
             {filteredLoans.map((loan) => renderLoanCard(loan))}
           </div>
         )}
