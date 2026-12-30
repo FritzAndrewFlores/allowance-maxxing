@@ -69,7 +69,7 @@ function DashboardSkeleton() {
         {/* Lower 2-Column Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 xl:gap-10 items-start">
           {/* Recent Transactions */}
-          <section className="lg:col-span-7 lg:rounded-3xl lg:p-6 lg:am-skel-soft space-y-3">
+          <section className="lg:col-span-7 space-y-3">
             <div className="flex items-center justify-between">
               <div className="h-4 w-36 rounded-full am-skel" />
               <div className="h-3.5 w-14 rounded-full am-skel-soft" />

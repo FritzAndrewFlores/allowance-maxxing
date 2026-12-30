@@ -368,8 +368,8 @@ export function DashboardPage({
 
         {/* Balanced 2-Column Lower Grid on Desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 xl:gap-10 items-start">
-          {/* LEFT: Recent Transactions */}
-          <section className="lg:col-span-7 lg:rounded-3xl lg:border lg:border-zinc-800/70 lg:bg-zinc-900/75 lg:p-6 space-y-3">
+          {/* LEFT: Recent Transactions (borderless on both mobile & desktop) */}
+          <section className="lg:col-span-7 space-y-3">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="text-base font-semibold tracking-[-0.015em] text-zinc-50">
                   Recent transactions
