@@ -177,7 +177,7 @@ export function LentPage({
     return (
       <div
         key={loan.id}
-        className="cv-list-item bg-transparent py-3.5 px-2 -mx-2 rounded-2xl hover:bg-zinc-900/45 space-y-2.5 transition"
+        className="cv-list-item bg-transparent py-3.5 px-2 -mx-2 rounded-2xl hover:bg-zinc-800/30 space-y-2.5 transition"
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1 space-y-1">
@@ -362,7 +362,7 @@ export function LentPage({
                 type="button"
                 onClick={onBackHome}
                 aria-label="Back to Home"
-                className="md:hidden h-8 w-8 rounded-full border border-zinc-800/80 bg-zinc-900/75 flex items-center justify-center text-zinc-200 hover:bg-zinc-900 transition cursor-pointer shrink-0"
+                className="md:hidden h-8 w-8 rounded-full border border-zinc-800/80 bg-zinc-900/75 flex items-center justify-center text-zinc-200 hover:bg-zinc-800/45 transition cursor-pointer shrink-0"
               >
                 <ArrowLeft className="h-4 w-4" />
               </button>

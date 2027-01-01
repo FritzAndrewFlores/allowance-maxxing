@@ -268,7 +268,7 @@ export function DashboardPage({
                       ? 'Switch to light theme'
                       : 'Switch to dark theme'
                   }
-                  className="h-9 w-9 rounded-full border border-zinc-800/80 bg-zinc-900/75 hover:bg-zinc-900 text-zinc-100 flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer"
+                  className="h-9 w-9 rounded-full border border-zinc-800/80 bg-zinc-900/75 hover:bg-zinc-800/45 text-zinc-100 flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer"
                 >
                   {isDarkTheme ? (
                     <Sun className="h-4 w-4 text-amber-400" />
@@ -283,7 +283,7 @@ export function DashboardPage({
                 onClick={onOpenNotifications}
                 aria-label="Open notifications"
                 title="Notifications"
-                className="relative h-9 w-9 rounded-full border border-zinc-800/80 bg-zinc-900/75 hover:bg-zinc-900 text-zinc-100 flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer"
+                className="relative h-9 w-9 rounded-full border border-zinc-800/80 bg-zinc-900/75 hover:bg-zinc-800/45 text-zinc-100 flex items-center justify-center shrink-0 transition active:scale-95 cursor-pointer"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
@@ -304,7 +304,7 @@ export function DashboardPage({
                 aria-pressed={privacyMode}
                 aria-label={privacyMode ? 'Show balances' : 'Hide balances'}
                 title={privacyMode ? 'Show balances' : 'Hide balances'}
-                className="p-1 rounded-full text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 transition cursor-pointer"
+                className="p-1 rounded-full text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/35 transition cursor-pointer"
               >
                 {privacyMode ? (
                   <EyeOff className="h-3.5 w-3.5" />
@@ -400,7 +400,7 @@ export function DashboardPage({
                       <li
                         key={tx.id}
                         onClick={() => onEditTransaction(tx)}
-                        className="flex items-center justify-between gap-3 py-2.5 px-2 -mx-2 rounded-2xl hover:bg-zinc-900/85 transition cursor-pointer"
+                        className="flex items-center justify-between gap-3 py-2.5 px-2 -mx-2 rounded-2xl hover:bg-zinc-800/30 transition cursor-pointer"
                       >
                         <div className="flex items-center gap-3.5 min-w-0">
                           <span

@@ -270,7 +270,7 @@ export function AppShell({
                 } ${
                   isActive
                     ? 'am-nav-tile-active'
-                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900/80'
+                    : 'text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/35'
                 }`}
               >
                 <span className="w-11 h-11 flex items-center justify-center shrink-0">
@@ -415,8 +415,8 @@ export function AppShell({
               onClick={onOpenProfileSheet}
               className={`transition cursor-pointer ${
                 sidebarCollapsed
-                  ? 'p-1 rounded-2xl hover:bg-zinc-900'
-                  : 'flex-1 min-w-0 flex items-center gap-2.5 px-2.5 py-2 rounded-2xl border border-zinc-800/75 bg-zinc-900/50 hover:bg-zinc-900 text-left'
+                  ? 'p-1 rounded-2xl hover:bg-zinc-800/35'
+                  : 'flex-1 min-w-0 flex items-center gap-2.5 px-2.5 py-2 rounded-2xl border border-zinc-800/75 bg-zinc-900/50 hover:bg-zinc-800/35 text-left'
               }`}
               title={
                 !isOnline

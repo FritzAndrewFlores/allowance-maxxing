@@ -797,7 +797,7 @@ export function SubscriptionsPage({
                       ? payment.amount
                       : sub.amount
 
-                  const rowTint = 'hover:bg-zinc-900/45'
+                  const rowTint = 'hover:bg-zinc-800/30'
 
                   return (
                     <SwipeableDueRow
@@ -1090,7 +1090,7 @@ export function SubscriptionsPage({
                 return (
                   <li
                     key={sub.id}
-                    className="cv-list-item bg-transparent px-4 sm:px-6 lg:px-8 xl:px-10 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-900/45 transition"
+                    className="cv-list-item bg-transparent px-4 sm:px-6 lg:px-8 xl:px-10 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-zinc-800/30 transition"
                   >
                     <div className="flex items-start gap-3 min-w-0">
                       <div className="h-10 w-10 rounded-xl bg-zinc-800 text-zinc-300 flex items-center justify-center shrink-0 mt-0.5">

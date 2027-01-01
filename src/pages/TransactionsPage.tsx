@@ -186,7 +186,7 @@ const TransactionRow = memo(function TransactionRow({
 
       <div
         ref={fgRef}
-        className="relative group bg-transparent flex items-start sm:items-center justify-between gap-3 lg:gap-4 px-4 sm:px-6 lg:px-8 xl:px-10 py-3 hover:bg-zinc-900/45 transition-colors"
+        className="relative group bg-transparent flex items-start sm:items-center justify-between gap-3 lg:gap-4 px-4 sm:px-6 lg:px-8 xl:px-10 py-3 hover:bg-zinc-800/30 transition-colors"
       >
         <div className="flex items-start lg:items-center gap-3 min-w-0 flex-1">
           <div

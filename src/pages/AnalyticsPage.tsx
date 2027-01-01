@@ -629,7 +629,7 @@ export function AnalyticsPage({
                     {monthFilteredTx.map((tx) => (
                       <li
                         key={tx.id}
-                        className="cv-list-item flex items-center justify-between gap-3 py-2.5 px-2 -mx-2 rounded-2xl hover:bg-zinc-900/75 transition"
+                        className="cv-list-item flex items-center justify-between gap-3 py-2.5 px-2 -mx-2 rounded-2xl hover:bg-zinc-800/30 transition"
                       >
                         <div className="flex items-center gap-3 min-w-0">
                           <span

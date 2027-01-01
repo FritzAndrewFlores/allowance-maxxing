@@ -387,7 +387,7 @@ function SubscriptionForm({
                         className={`py-2.5 text-xs font-semibold transition-colors cursor-pointer ${
                           selected
                             ? 'am-glow-btn am-glow-emerald'
-                            : 'bg-zinc-950 text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200'
+                            : 'bg-zinc-950 text-zinc-400 hover:bg-zinc-800/45 hover:text-zinc-200'
                         }`}
                       >
                         {m.short}
